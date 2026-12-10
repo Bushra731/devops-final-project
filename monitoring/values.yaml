@@ -1,0 +1,28 @@
+alertmanager:
+  enabled: false
+
+grafana:
+  service:
+    type: NodePort
+    nodePort: 30300
+
+prometheus:
+  service:
+    type: NodePort
+    nodePort: 30900
+  prometheusSpec:
+    retention: 3d
+    resources:
+      requests:
+        memory: 400Mi
+      limits:
+        memory: 1Gi
+
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeProxy:
+  enabled: false
+kubeEtcd:
+  enabled: false
