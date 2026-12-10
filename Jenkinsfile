@@ -75,6 +75,37 @@ pipeline {
                 '''
             }
         }
+
+        stage('Selenium Test') {
+            steps {
+                sh '''
+                    docker rm -f selenium || true
+                    docker run -d --name selenium --network host --shm-size=2g \
+                      --security-opt apparmor=unconfined \
+                      selenium/standalone-chrome:latest
+
+                    echo "Waiting for Selenium to be ready..."
+                    for i in $(seq 1 30); do
+                        if curl -s http://localhost:4444/status | grep -Eq '"ready" *: *true'; then
+                            echo "Selenium is ready"
+                            break
+                        fi
+                        sleep 3
+                    done
+
+                    docker run --rm --network host \
+                      --security-opt apparmor=unconfined \
+                      -v $WORKSPACE/tests:/tests -w /tests \
+                      python:3.12-slim \
+                      sh -c "pip install -q selenium && python test_app.py"
+                '''
+            }
+            post {
+                always {
+                    sh 'docker rm -f selenium || true'
+                }
+            }
+        }
     }
 
     post {
